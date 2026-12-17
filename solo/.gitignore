@@ -1,0 +1,5 @@
+*.json
+*.html
+*.tmp
+__pycache__/
+.env
