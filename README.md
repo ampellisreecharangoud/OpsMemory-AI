@@ -2,6 +2,20 @@
 
 OpsMemory AI helps an engineer investigate recurring software incidents. The dashboard shows the current symptoms, related memories retrieved from Hindsight, and suggested checks. A person confirms the cause, action and outcome before the app stores the incident in the memory bank.
 
+## Screenshots
+
+**Landing page**
+
+![OpsMemory AI landing page](docs/screenshots/landing.jpg)
+
+**Incident review**
+
+![Incident review with recalled evidence](docs/screenshots/incident-review.jpg)
+
+**Incident analysis**
+
+![Incident analysis and suggested engineering checks](docs/screenshots/incident-analysis.jpg)
+
 ## Run the dashboard
 
 Use Python 3.10 or newer. The React dashboard is bundled, so you can run it without installing npm packages, FastAPI or a database.
