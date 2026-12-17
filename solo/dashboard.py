@@ -28,6 +28,7 @@ class Store:
         return json.loads(self.path.read_text()) if self.path.exists() else []
 
     def update(self, path, data):
+        path = path.removeprefix('/api')
         def field(name, limit=1000):
             value = data.get(name)
             if not isinstance(value, str) or not 0 < len(value.strip()) <= limit:

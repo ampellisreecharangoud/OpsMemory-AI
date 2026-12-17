@@ -12,5 +12,8 @@ const js=execFileSync(process.env.ESBUILD_BINARY_PATH||'esbuild',['main.tsx','--
 const html=text('index.html').replace('<link rel="stylesheet" href="./styles.css">',()=>'<style>'+styles+'</style>')
   .replace('<script type="module" src="./main.tsx"></script>',()=>'<script type="module">'+js.replaceAll('<script>',String.raw`\x3cscript>`).replace(/<\/script/gi,'<\\/script')+'</script>')
 mkdirSync('dist',{recursive:true})
-write('dist/index.html',html)
+const publicHtml=process.env.PUBLIC_DEMO==='1'
+  ?html.replace('</head>','<meta name="ops-live" content="1"><meta name="ops-public-demo" content="1"></head>')
+  :html
+write('dist/index.html',publicHtml)
 write('../solo/dashboard.bundle',html)

@@ -20,13 +20,13 @@ class BrowserTest(unittest.TestCase):
                 return int(h.split()[1]),json.loads(b) if data else b
             self.assertIn(b'ops-live',request()[1])
             self.assertEqual(request('/analyse',{'incident':FIRST},'https://example.org')[0],403)
-            code,record=request('/analyse',{'incident':FIRST})
+            code,record=request('/api/analyse',{'incident':FIRST})
             self.assertEqual(code,200)
             fields=dict(ticket=record['id'],cause=CAUSE,fix=FIX,outcome='resolved')
-            self.assertEqual(request('/outcome',fields)[0],400)
+            self.assertEqual(request('/api/outcome',fields)[0],400)
             fields['confirm']=True
-            self.assertEqual(request('/outcome',fields)[0],200)
-            self.assertEqual(request('/outcome',fields)[0],400)
+            self.assertEqual(request('/api/outcome',fields)[0],200)
+            self.assertEqual(request('/api/outcome',fields)[0],400)
             server.store=Store('',Path(folder))
             self.assertIn(CAUSE,request('/analyse',{'incident':SECOND})[1]['records'][-1]['evidence'][0])
 

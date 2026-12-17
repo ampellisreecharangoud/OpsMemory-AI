@@ -1,13 +1,14 @@
-import React, {useState} from 'react'
+import React, {useEffect, useState} from 'react'
 import {createRoot} from 'react-dom/client'
 import Hero from '@/components/ui/animated-shader-hero'
 
 import {IncidentForm} from './incident-form'
 const live=!!document.querySelector('meta[name="ops-live"]')
+const publicDemo=!!document.querySelector('meta[name="ops-public-demo"]')
 type Ticket={id:string,time:string,incident:string,evidence:string[],advice:string,record?:string,outcome?:string}
 type Snapshot={mode:string,records:Ticket[]}
 const snapshot=document.getElementById('snapshot')?.textContent
-const initial:Snapshot=snapshot?JSON.parse(snapshot):{mode:'Local preview',records:[]}
+const initial:Snapshot=snapshot?JSON.parse(snapshot):{mode:publicDemo?'Public demo · offline matching':'Local preview',records:[]}
 function go(id:string){
   document.getElementById(id)?.scrollIntoView({block:'start'})
 }
@@ -28,6 +29,16 @@ function App(){
   const [error,setError]=useState('')
   const {records,mode}=data
   const current=records[selected]
+  useEffect(()=>{
+    if(!publicDemo) return
+    fetch('/api/records').then(async response=>{
+      const result=await response.json()
+      if(!response.ok) throw Error(result.error||'Unable to load public demo history.')
+      if(!Array.isArray(result.records)) throw Error('The public demo returned an invalid history.')
+      setData({mode:'Public demo · offline matching',records:result.records})
+      select(result.records.length-1)
+    }).catch(error=>setError(error instanceof Error?error.message:'Unable to load public demo history.'))
+  },[])
   const visible=records.map((r,i)=>({r,i})).reverse().filter(({r})=>
     (filter==='All'||(r.outcome||'open')===filter)&&(r.id+' '+r.incident).toLowerCase().includes(query.toLowerCase()))
   function choose(i:number,section:string){
@@ -61,7 +72,7 @@ function App(){
         {text:'Load report',onClick:()=>document.getElementById('file')?.click()}}}/></div>
     <main id="review">
       <div className="row"><div><small>OPSMEMORY / {mode}</small><h2>Incident review</h2></div>
-        {live?<IncidentForm cloud={mode==='Hindsight Cloud'} done={done}/>:<label className="upload">Load report<input type="file" id="file" accept=".json" onChange={e=>load(e.target.files?.[0])}/></label>}
+        {live?<IncidentForm cloud={mode==='Hindsight Cloud'} publicDemo={publicDemo} done={done}/>:<label className="upload">Load report<input type="file" id="file" accept=".json" onChange={e=>load(e.target.files?.[0])}/></label>}
       </div>
       {error&&<p role="alert">{error}</p>}
       <div className="controls">
@@ -81,7 +92,7 @@ function App(){
         {current&&visible.some(v=>v.i===selected)?<article id="detail">
           <div className="row"><small>{current.id} / {current.time}</small><span className={'status '+(current.outcome||'open')}>{current.outcome||'open'}</span></div>
           <h2>{current.incident}</h2>
-          {live&&!current.record&&<IncidentForm key={current.id} ticket={current.id} cloud={mode==='Hindsight Cloud'} done={done}/>}
+          {live&&!current.record&&<IncidentForm key={current.id} ticket={current.id} cloud={mode==='Hindsight Cloud'} publicDemo={publicDemo} done={done}/>}
           {current.record&&<aside><h3>Engineer report</h3>{current.record}</aside>}
           <section id="evidence"><h3>Recalled evidence · {current.evidence.length}</h3>
             {!current.evidence.length&&<p>No matching memory was returned during this analysis.</p>}
