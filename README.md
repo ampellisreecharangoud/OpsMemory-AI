@@ -55,8 +55,14 @@ In one synthetic run, the first ticket had zero recalled entries. The second sho
 | `frontend/main.tsx` | React ticket list, evidence, search and status filters |
 | `frontend/incident-form.tsx` | New incident and outcome forms |
 | `solo/dashboard.bundle` | Prebuilt frontend used by Python |
+| `api/index.py` | Vercel API with allowlisted synthetic examples and offline matching |
+| `vercel.json` | Vercel build, API routing and function configuration |
 
 Hindsight recall supplies up to five displayed entries per analysis. Reflect generates investigation suggestions. Retain runs after a person confirms the outcome. Local JSON files preserve dashboard history. Cloud analysis retrieves evidence from the memory bank. The app does not execute fixes.
+
+## Vercel deployment
+
+See [Vercel deployment and environment setup](docs/VERCEL.md). The public Vercel demo uses only the two built-in synthetic scenarios, deterministic offline keyword matching, and PostgreSQL for shared demo history. It does not call Hindsight or accept arbitrary incident, cause, or fix text. The separate local `--cloud` workflow remains available.
 
 ## Tests and development
 

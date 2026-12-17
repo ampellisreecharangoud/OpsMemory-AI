@@ -2,7 +2,9 @@
 
 The checked-in solo/dashboard.bundle runs directly inside the Python-generated report. From solo, run python3 refresh.py and open cloud.html to regenerate the saved cloud snapshot. No server, npm installation or API key is needed for viewing. Restart any older Python process before generating more reports. Run python3 dashboard.py --cloud from solo for interactive incident entry.
 
-For development, run npm install followed by npm run dev from frontend. Click Load report and select solo/cloud.json or solo/offline.json. Importing reads the file locally. Keep all generated reports and JSON private.
+For local development, run npm ci followed by npm run dev from frontend. Click Load report and select solo/cloud.json or solo/offline.json. Importing reads the file locally. Keep all generated reports and JSON private.
+
+Vercel deploys from the repository root using `vercel.json` and `npm run build:vercel`. That build enables the public demo controls in the generated static page; the checked-in standalone dashboard bundle remains unchanged by the public-demo marker. The public API only accepts the built-in synthetic scenarios and performs offline keyword matching.
 
 The project uses React, TypeScript, Tailwind CSS v4 and the shadcn directory convention. components.json points to styles.css and components/ui, where the reusable animated-shader-hero.tsx lives. Keeping it there lets the @/components/ui alias and future shadcn additions resolve consistently. The configuration is already present, so skip shadcn init. To add a component later, use npx shadcn@latest add button.
 
